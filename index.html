@@ -82,13 +82,11 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 </section>
 
 <section id="v-riepilogo" hidden>
-<header><div class="w"><h1 id="titR"></h1><div class="yr" style="margin-top:14px"><button data-a="-1" aria-label="Anno prima">‹</button><b class="anno"></b><button data-a="1" aria-label="Anno dopo">›</button></div>
-<div class="big" id="tot"></div><div class="bar"><i id="barra"></i></div><p id="ritmo"></p></div></header>
+<header><div class="w"><h1>Riepilogo</h1><div class="yr" style="margin-top:14px"><button data-a="-1" aria-label="Anno prima">‹</button><b class="anno"></b><button data-a="1" aria-label="Anno dopo">›</button></div>
+<div class="big" id="tot"></div><p id="totN"></p></div></header>
 <div class="w"><h2>Mese per mese</h2><div id="mesi"></div>
-<h2>Voce per voce</h2><p class="hint" id="vociH"></p><div id="voci"></div>
-<h2 id="altriT"></h2><div id="figli"></div>
-<h2>Fuori dal riferimento</h2><div id="fuori"></div>
-<details><summary>Persone in casa e spese comuni</summary><p class="hint">Delle spese comuni si conta il 61% con 4 persone in casa, il 75% con 3 (scala di equivalenza ISTAT).</p><div id="pers"></div></details>
+<h2>Voce per voce</h2><div id="voci"></div>
+<h2>Per chi</h2><div id="perchi"></div>
 <h2>Chi usa l'app</h2><div id="fam"></div>
 <div id="invB" hidden><p><label for="invN">Invita qualcuno, o rifai la password a chi c'è già</label><input id="invN" maxlength="40" placeholder="Nome"></p><button id="invG">Crea il link d'invito</button><div id="invR" hidden><p id="invL"></p><button id="invC">Copia il link</button><p class="hint">Vale una volta sola e scade dopo 7 giorni. Mandalo solo alla persona giusta.</p></div></div>
 <p><button id="csv">Scarica l'anno in CSV</button> <button id="esci">Esci</button></p></div>
@@ -102,4 +100,4 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <div id="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Annulla</button></div>
 <nav aria-label="Schede" hidden><div id="nav"></div></nav>
 
-<script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=2"></script></body></html>
