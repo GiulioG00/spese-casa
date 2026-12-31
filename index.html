@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://lkccpkfynoiwytreaqhn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spese di casa</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2440d8"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
+<meta name="apple-mobile-web-app-title" content="Spese">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1233);--ink:light-dark(#12183f,#eef0ff);--soft:light-dark(#5a6085,#a9b0dc);--line:light-dark(#d5d9ee,#2d3568);--pan:light-dark(#eef1ff,#182050);--blu:light-dark(#2440d8,#3450ea);--on:#fff;--acc:#ffd43b;--red:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.w{max-width:640px;margin:auto;padding-inline:16px}
+header{background:var(--blu);color:var(--on);padding-block:20px 22px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:22px;margin:30px 0 10px;line-height:1.15}
+header p{margin:6px 0 0}
+label,legend{font-weight:700;display:block;margin:0 0 8px;padding:0}
+fieldset{border:0;margin:24px 0 0;padding:0}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px}
+button{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#importo{font-size:44px;font-weight:800;min-height:76px;border:0;background:#fff;color:#12183f;text-align:right;padding-right:54px}
+.eur{position:relative}.eur::after{content:"€";position:absolute;right:18px;top:7px;font-size:40px;font-weight:800;color:#12183f}
+header label{margin-top:16px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g button{text-align:left;line-height:1.2}
+[aria-pressed=true]{background:var(--blu);color:var(--on);border-color:var(--blu)}
+.hint{color:var(--soft);font-size:15px;margin:8px 0 0}
+.go{width:100%;background:var(--acc);border-color:var(--acc);color:#12183f;font-size:20px;font-weight:800;min-height:60px;margin-top:26px}
+.go:disabled{opacity:.55}
+.link{border:0;background:none;text-decoration:underline;padding-inline:4px}
+.err{color:var(--red);font-weight:600;margin:12px 0 0}
+.chk{display:flex;align-items:center;gap:12px;font-weight:500;margin-top:14px;min-height:44px}.chk input{width:24px;min-height:24px;height:24px;accent-color:var(--blu)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:auto;gap:4px;padding:8px}
+nav button{border:0;font-size:15px;padding:4px}
+#toast{position:fixed;inset:auto 16px 88px;max-width:608px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
+.row b{font-size:18px}.row small{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.yr{display:flex;align-items:center;gap:8px}.yr b{font-size:24px;flex:1;text-align:center}.yr button{width:52px;background:none;border-color:currentColor}
+.big{font-size:52px;font-weight:800;line-height:1;margin:14px 0 4px}
+.bar{height:16px;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
+.m{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:5px 0}.m span:last-child,.c span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+.t{height:20px;background:var(--pan);border-radius:5px;overflow:hidden}.t i{display:block;height:100%;background:var(--blu)}
+.c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.c small{grid-column:1/-1;color:var(--soft);font-size:15px}
+details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16px 12px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.p small{display:block;color:var(--soft);font-size:15px}.p input,.p select{text-align:right}
+#stato{background:var(--acc);color:#12183f;padding:10px 0;font-weight:600}
+#entra .w{padding-block:24px}#entra label{margin-top:18px}#fam .c{align-items:center}#invL{overflow-wrap:anywhere;background:var(--pan);border-radius:12px;padding:12px 14px;font-size:15px}
+</style></head><body>
+<div id="stato" hidden><div class="w" id="statoT"></div></div>
+
+<section id="entra" hidden><header><div class="w"><h1>Spese di casa</h1><p id="entraP"></p></div></header>
+<form class="w" id="ef"><label for="email" style="margin-top:0">Email</label><input id="email" type="email" autocomplete="username" required><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><p class="hint" id="pwH" hidden>Almeno 10 caratteri. La scegli tu e serve solo qui.</p><p class="err" id="entraE" role="alert"></p><button class="go" id="entraB">Entra</button><p class="hint" id="entraH">Password dimenticata? Fatti mandare un nuovo invito da chi gestisce l'app.</p></form></section>
+<main hidden>
+<section id="v-aggiungi">
+<form id="f" autocomplete="off">
+<header><div class="w"><h1 id="tit">Nuova spesa</h1>
+<label for="importo">Quanto</label><div class="eur"><input id="importo" inputmode="decimal" placeholder="0,00" aria-describedby="err"></div></div></header>
+<div class="w">
+<fieldset><legend>Che cosa</legend><div class="g" id="cat"></div></fieldset>
+<fieldset><legend>Per chi</legend><div class="g" id="chi"></div><p class="hint" id="chiH"></p></fieldset>
+<fieldset><legend>Come è stata pagata</legend><div class="g" id="modo"></div></fieldset>
+<fieldset><label for="data">Quando</label><input type="date" id="data"><p class="hint" id="dataH">Se non la cambi, vale oggi.</p></fieldset>
+<fieldset><label for="nota">Nota, se serve</label><input id="nota" maxlength="200"></fieldset>
+<label class="chk"><input type="checkbox" id="rimb"> È un rimborso, soldi tornati indietro</label>
+<p class="err" id="err" role="alert"></p>
+<button class="go" id="salva">Salva la spesa</button>
+<div id="mod" hidden><button type="button" class="link" id="annulla">Lascia com'era</button> <button type="button" class="link" id="elimina">Elimina la spesa</button></div>
+</div></form>
+</section>
+
+<section id="v-elenco" hidden>
+<header><div class="w"><h1>Elenco</h1><div class="yr" style="margin-top:14px"><button data-m="-1" aria-label="Mese prima">‹</button><b id="mese"></b><button data-m="1" aria-label="Mese dopo">›</button></div><p id="meseT"></p></div></header>
+<div class="w"><p><label for="cerca">Cerca nel mese</label><input id="cerca" type="search" placeholder="farmacia, auto"></p><div id="lista"></div></div>
+</section>
+
+<section id="v-riepilogo" hidden>
+<header><div class="w"><h1 id="titR"></h1><div class="yr" style="margin-top:14px"><button data-a="-1" aria-label="Anno prima">‹</button><b class="anno"></b><button data-a="1" aria-label="Anno dopo">›</button></div>
+<div class="big" id="tot"></div><div class="bar"><i id="barra"></i></div><p id="ritmo"></p></div></header>
+<div class="w"><h2>Mese per mese</h2><div id="mesi"></div>
+<h2>Voce per voce</h2><p class="hint" id="vociH"></p><div id="voci"></div>
+<h2 id="altriT"></h2><div id="figli"></div>
+<h2>Fuori dal riferimento</h2><div id="fuori"></div>
+<details><summary>Persone in casa e spese comuni</summary><p class="hint">Delle spese comuni si conta il 61% con 4 persone in casa, il 75% con 3 (scala di equivalenza ISTAT).</p><div id="pers"></div></details>
+<h2>Chi usa l'app</h2><div id="fam"></div>
+<div id="invB" hidden><p><label for="invN">Invita qualcuno, o rifai la password a chi c'è già</label><input id="invN" maxlength="40" placeholder="Nome"></p><button id="invG">Crea il link d'invito</button><div id="invR" hidden><p id="invL"></p><button id="invC">Copia il link</button><p class="hint">Vale una volta sola e scade dopo 7 giorni. Mandalo solo alla persona giusta.</p></div></div>
+<p><button id="csv">Scarica l'anno in CSV</button> <button id="esci">Esci</button></p></div>
+</section>
+
+<section id="v-contanti" hidden>
+<header><div class="w"><h1>Contanti</h1><div class="yr" style="margin-top:14px"><button data-a="-1" aria-label="Anno prima">‹</button><b class="anno"></b><button data-a="1" aria-label="Anno dopo">›</button></div><p id="conT"></p></div></header>
+<div class="w"><p>Scrivi quanto avete prelevato in tutto il mese. Il prelievo non è una spesa: in "Aggiungi" si segna quello che poi pagate in contanti.</p><div id="prel"></div></div>
+</section>
+</main>
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Annulla</button></div>
+<nav aria-label="Schede" hidden><div id="nav"></div></nav>
+
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
