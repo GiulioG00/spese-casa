@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://lkccpkfynoiwytreaqhn.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://lkccpkfynoiwytreaqhn.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spese di casa</title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2440d8"><meta name="referrer" content="no-referrer">
@@ -33,6 +33,7 @@ header label{margin-top:16px}
 .hint{color:var(--soft);font-size:15px;margin:8px 0 0}
 .go{width:100%;background:var(--acc);border-color:var(--acc);color:#12183f;font-size:20px;font-weight:800;min-height:60px;margin-top:26px}
 .go:disabled{opacity:.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:24px;padding-inline:18px}#gest{font-size:15px}
 .link{border:0;background:none;text-decoration:underline;padding-inline:4px}
 .err{color:var(--red);font-weight:600;margin:12px 0 0}
 .chk{display:flex;align-items:center;gap:12px;font-weight:500;margin-top:14px;min-height:44px}.chk input{width:24px;min-height:24px;height:24px;accent-color:var(--blu)}
@@ -40,12 +41,11 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid va
 nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:auto;gap:4px;padding:8px}
 nav button{border:0;font-size:15px;padding:4px}
 #toast{position:fixed;inset:auto 16px 88px;max-width:608px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;z-index:3}
-#toast button{background:none;border:0;color:inherit;text-decoration:underline}
+#toast button{flex:none;background:none;border:0;color:inherit;text-decoration:underline}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:400}
-.row b{font-size:18px}.row small{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.row b{font-size:18px}.row small b{font-size:inherit}.row small{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 .yr{display:flex;align-items:center;gap:8px}.yr b{font-size:24px;flex:1;text-align:center}.yr button{width:52px;background:none;border-color:currentColor}
 .big{font-size:52px;font-weight:800;line-height:1;margin:14px 0 4px}
-.bar{height:16px;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
 .m{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:5px 0}.m span:last-child,.c span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
 .t{height:20px;background:var(--pan);border-radius:5px;overflow:hidden}.t i{display:block;height:100%;background:var(--blu)}
 .c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.c small{grid-column:1/-1;color:var(--soft);font-size:15px}
@@ -64,6 +64,7 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <header><div class="w"><h1 id="tit">Nuova spesa</h1>
 <label for="importo">Quanto</label><div class="eur"><input id="importo" inputmode="decimal" placeholder="0,00" aria-describedby="err"></div></div></header>
 <div class="w">
+<fieldset id="freqB"><legend>Frequenti</legend><div class="chips" id="freq"></div><button type="button" class="link" id="gest">Gestisci frequenti e fisse</button></fieldset>
 <fieldset><legend>Che cosa</legend><div class="g" id="cat"></div></fieldset>
 <fieldset><legend>Per chi</legend><div class="g" id="chi"></div><p class="hint" id="chiH"></p></fieldset>
 <fieldset><legend>Come è stata pagata</legend><div class="g" id="modo"></div></fieldset>
@@ -72,8 +73,26 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <label class="chk"><input type="checkbox" id="rimb"> È un rimborso, soldi tornati indietro</label>
 <p class="err" id="err" role="alert"></p>
 <button class="go" id="salva">Salva la spesa</button>
-<div id="mod" hidden><button type="button" class="link" id="annulla">Lascia com'era</button> <button type="button" class="link" id="elimina">Elimina la spesa</button></div>
+<div id="mod" hidden><button type="button" class="link" id="annulla">Lascia com'era</button> <button type="button" class="link" id="elimina">Elimina la spesa</button><br><button type="button" class="link" id="faiF">Aggiungila alle frequenti</button> <button type="button" class="link" id="faiX">Ripetila in automatico</button></div>
 </div></form>
+</section>
+
+<section id="v-modelli" hidden>
+<div id="mL"><header><div class="w"><h1>Frequenti e fisse</h1></div></header><div class="w">
+<h2>Frequenti</h2><p class="hint">Diventano pulsanti in "Aggiungi": ne tocchi uno, scrivi l'importo e salvi.</p><div id="mFreq"></div><p><button id="mNF">Nuova frequente</button></p>
+<h2>Fisse</h2><p class="hint">Si segnano da sole alla data giusta: affitto, abbonamenti, rate.</p><div id="mFis"></div><p><button id="mNX">Nuova fissa</button></p>
+<p><button class="link" id="mBack">Torna ad Aggiungi</button></p></div></div>
+<form id="mF" autocomplete="off" hidden><header><div class="w"><h1 id="mT"></h1></div></header><div class="w">
+<fieldset><label for="mNome">Nome</label><input id="mNome" maxlength="60"></fieldset>
+<fieldset><label for="mCent">Importo in euro</label><input id="mCent" inputmode="decimal"><p class="hint" id="mCentH">Solo se è sempre lo stesso. Altrimenti lascia vuoto.</p></fieldset>
+<fieldset><label for="mCat">Che cosa</label><select id="mCat"></select></fieldset>
+<fieldset><label for="mChi">Per chi</label><select id="mChi"></select></fieldset>
+<fieldset><label for="mModo">Come si paga</label><select id="mModo"></select></fieldset>
+<div id="mFissa"><fieldset><label for="mData">Prossima volta</label><input type="date" id="mData"><p class="hint">Se la data è già passata, vengono segnate subito anche le volte arretrate.</p></fieldset>
+<fieldset><label for="mOgni">Si ripete</label><select id="mOgni"><option value="1">Ogni mese</option><option value="2">Ogni 2 mesi</option><option value="3">Ogni 3 mesi</option><option value="6">Ogni 6 mesi</option><option value="12">Ogni anno</option></select></fieldset>
+<fieldset><label for="mFine">Ultimo giorno, se ha una fine</label><input type="date" id="mFine"></fieldset></div>
+<p class="err" id="mErr" role="alert"></p><button class="go">Salva</button>
+<p><button type="button" class="link" id="mAnn">Annulla</button> <button type="button" class="link" id="mDel">Elimina</button></p></div></form>
 </section>
 
 <section id="v-elenco" hidden>
@@ -100,4 +119,4 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <div id="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Annulla</button></div>
 <nav aria-label="Schede" hidden><div id="nav"></div></nav>
 
-<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=2"></script></body></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=3"></script></body></html>
