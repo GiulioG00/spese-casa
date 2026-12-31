@@ -1,7 +1,7 @@
 if(top!==self)throw document.documentElement.remove();
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let C,CAT,CHI,SUGG;const MODO=['Carta','Contanti','Addebito o bonifico','PayPal'];
+let C,ALTRE,CAT,CHI,SUGG;const MODO=['Carta','Contanti','Addebito o bonifico','PayPal'];
 const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const p2=n=>String(n).padStart(2,'0'),oggi=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const it=(c,d=0)=>(c/100).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'})+' €';
@@ -23,15 +23,19 @@ const righe=()=>{const c=coda();return[...RR.filter(r=>!c.some(x=>x.id===r.id)),
 const somma=(a,f)=>a.reduce((s,r)=>s+f(r),0);
 
 function scelte(){for(const[id,l]of[['cat',CAT],['chi',CHI],['modo',MODO]]){$(id).innerHTML=l.map(x=>`<button type="button" data-x="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
- $(id).onclick=e=>{const x=e.target.dataset.x;if(!x)return;S.f[id]=x;if(id==='chi')S.f.chiT=true;if(id==='cat'&&!S.f.chiT)S.f.chi=SUGG[x]||'';form()}}
+ $(id).onclick=e=>{const x=e.target.dataset.x;if(!x)return;S.f[id]=x;if(id==='cat')S.piu=false;if(id==='chi')S.f.chiT=true;if(id==='cat'&&!S.f.chiT)S.f.chi=SUGG[x]||'';form()}}
  $('chiH').textContent=C.chiHint;}
 $('nav').innerHTML=[['aggiungi','Aggiungi'],['elenco','Elenco'],['riepilogo','Riepilogo'],['contanti','Contanti']].map(x=>`<button data-v="${x[0]}">${x[1]}</button>`).join('');
 $('nav').onclick=e=>{if(e.target.dataset.v){S.v=e.target.dataset.v;vista();scrollTo(0,0)}};
 $('prel').innerHTML=MM.map((m,i)=>`<div class="p"><label for="pr${i}" style="margin:0">${m}<small id="ps${i}"></small></label><input id="pr${i}" inputmode="decimal" placeholder="0" data-i="${i}"></div>`).join('');
 
-function form(){for(const id of['cat','chi','modo'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.x===S.f[id]);
+$('piu').onclick=()=>{S.piu=!S.piu;form()};
+// In vista le categorie di tutti i giorni; le altre stanno dietro un pulsante, tranne quella scelta.
+function form(){const cb=$('cat');cb.querySelector('[data-v]')?.remove();if(S.f.cat&&!CAT.includes(S.f.cat))cb.insertAdjacentHTML('beforeend',`<button type="button" data-v="1" data-x="${esc(S.f.cat)}">${esc(S.f.cat)}</button>`);
+ for(const b of cb.children)b.hidden=!S.piu&&ALTRE.includes(b.dataset.x)&&b.dataset.x!==S.f.cat;$('piu').hidden=!ALTRE.length;$('piu').textContent=S.piu?'Mostra meno':'Altre categorie';$('piu').setAttribute('aria-expanded',!!S.piu);
+ for(const id of['cat','chi','modo'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.x===S.f[id]);
  const m=!!S.f.id;$('tit').textContent=m?'Correggi la spesa':'Nuova spesa';$('salva').textContent=m?'Salva la correzione':'Salva la spesa';$('mod').hidden=!m;$('freqB').hidden=m;for(const b of $('freq').children)b.setAttribute('aria-pressed',b.dataset.f===S.f.mod);$('dataH').hidden=m}
-function pulisci(){$('importo').value=$('nota').value='';$('rimb').checked=false;$('data').value=oggi();$('err').textContent='';S.f={cat:'',chi:'',modo:S.f.modo,id:null,anno:null,dataT:false,chiT:false};form()}
+function pulisci(){S.piu=false;$('importo').value=$('nota').value='';$('rimb').checked=false;$('data').value=oggi();$('err').textContent='';S.f={cat:'',chi:'',modo:S.f.modo,id:null,anno:null,dataT:false,chiT:false};form()}
 $('data').value=oggi();$('data').oninput=()=>S.f.dataT=true;
 let nt=0;
 function toast(t,f){nt++;clearTimeout(tt);$('toastT').textContent=t;$('toastB').hidden=!f;$('toastB').onclick=()=>{$('toast').hidden=true;f()};$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,7000)}
@@ -63,7 +67,7 @@ function disegna(){document.querySelectorAll('.anno').forEach(x=>x.textContent=S
   $('tot').textContent=it(somma(R,r=>r.cent),2);$('totN').textContent=pronto!==S.anno?(rotto?'Senza rete vedi solo le spese in attesa':'Carico le spese'):R.length?R.length+(R.length===1?' spesa segnata':' spese segnate')+' nell\'anno':'Nessuna spesa segnata nell\'anno';
   $('mesi').innerHTML=M.map((v,i)=>`<div class="m"><span>${MM[i].slice(0,3)}</span><span class="t"><i style="width:${Math.max(0,v/mx*100)}%"></i></span><span>${it(v)}</span></div>`).join('');
   const el=(id,k,l)=>$(id).innerHTML=[...new Set([...l,...R.map(r=>r[k])])].map(n=>[n,somma(R.filter(r=>r[k]===n),r=>r.cent)]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="c"><span>${esc(n)}</span><span><b>${it(v,2)}</b></span></div>`).join('');
-  el('voci','cat',CAT);el('perchi','chi',CHI)}
+  el('voci','cat',[]);if(!R.length)$('voci').innerHTML='<p class="hint">Qui compaiono le categorie usate.</p>';el('perchi','chi',CHI)}
  if(S.v==='contanti'){let P=0,Q=0;MM.forEach((_,i)=>{const k=p2(i+1),p=prel[k]||0,c=somma(R.filter(r=>r.modo==='Contanti'&&r.data.startsWith(S.anno+'-'+k)),r=>r.cent),e=$('pr'+i);if(p){P+=p;Q+=c}
    if(document.activeElement!==e)e.value=p?(p/100).toLocaleString('it-IT',{useGrouping:false}):'';$('ps'+i).textContent=p||c?it(c)+' segnati'+(p?', mancano '+it(Math.max(0,p-c)):''):''});
   $('conT').textContent=P?it(Q)+' segnati su '+it(P)+' prelevati ('+Math.round(Q/P*100)+'%)':'Nessun prelievo segnato quest\'anno'}}
@@ -88,7 +92,7 @@ const eur=c=>(c/100).toFixed(2).replace('.',',');
 function elencoMod(){for(const[t,id]of[['frequente','mFreq'],['fissa','mFis']]){const l=MOD.filter(m=>m.tipo===t);$(id).innerHTML=l.map(m=>{const fin=t==='fissa'&&m.fine&&m.prossima>m.fine;return`<button class="row" data-id="${esc(m.id)}"><span>${esc(m.nome)}</span><b>${m.cent?it(m.cent,2):''}</b><small>${esc(m.cat)}, ${esc(m.chi)}${m.modo?', '+esc(m.modo):''}${t==='fissa'?'. '+(fin?'Finita il '+dit(m.fine):'Prossima il '+dit(m.prossima)+', '+OGNI[m.ogni]):''}</small></button>`}).join('')||'<p class="hint">Ancora nessuna.</p>'}}
 let M0=null;
 function apriMod(m){M0=m;S.v='modelli';vista();const x=m.tipo==='fissa';$('mL').hidden=true;$('mF').hidden=false;$('mT').textContent=(m.id?'Modifica ':'Nuova ')+(x?'spesa fissa':'spesa frequente');$('mNome').value=m.nome||'';$('mCent').value=m.cent?eur(m.cent):'';$('mCentH').hidden=x;
- $('mCat').innerHTML='<option value="">Scegli</option>'+CAT.map(c=>`<option>${esc(c)}</option>`).join('');$('mChi').innerHTML='<option value="">Scegli</option>'+CHI.map(c=>`<option>${esc(c)}</option>`).join('');$('mModo').innerHTML=`<option value="">${x?'Scegli':'Lo stesso dell\'ultima spesa'}</option>`+MODO.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('mCat').innerHTML='<option value="">Scegli</option>'+[...CAT,...m.cat&&!CAT.includes(m.cat)?[m.cat]:[]].map(c=>`<option>${esc(c)}</option>`).join('');$('mChi').innerHTML='<option value="">Scegli</option>'+CHI.map(c=>`<option>${esc(c)}</option>`).join('');$('mModo').innerHTML=`<option value="">${x?'Scegli':'Lo stesso dell\'ultima spesa'}</option>`+MODO.map(c=>`<option>${esc(c)}</option>`).join('');
  $('mCat').value=m.cat||'';$('mChi').value=m.chi||'';$('mModo').value=m.modo||'';$('mFissa').hidden=!x;$('mData').value=m.prossima||'';$('mOgni').value=m.ogni||1;$('mFine').value=m.fine||'';$('mDel').hidden=!m.id;$('mErr').textContent='';scrollTo(0,0)}
 function apriElencoMod(){M0=null;S.v='modelli';$('mL').hidden=false;$('mF').hidden=true;elencoMod();vista();scrollTo(0,0)}
 $('gest').onclick=apriElencoMod;$('mBack').onclick=()=>{S.v='aggiungi';vista();scrollTo(0,0)};$('mAnn').onclick=apriElencoMod;
@@ -122,7 +126,7 @@ $('ef').onsubmit=async e=>{e.preventDefault();if($('entraB').disabled)return;con
   const{error}=await sb.auth.signInWithPassword({email,password});if(error){entra();$('entraE').textContent=error.code==='invalid_credentials'?'Email o password non corrette.':'Non riesco a collegarmi. Riprova tra poco.';return}
   await avvia()}catch{$('entraE').textContent='Non riesco a collegarmi. Riprova tra poco.'}finally{$('entraB').disabled=false}};
 function parti(m){io=m.io;fam=m.fam;MOD=m.mod||[];cfg(m.cfg);caricato=null;$('pw').value='';$('entra').hidden=true;document.querySelector('main').hidden=document.querySelector('nav').hidden=false;disegnaFam();frequenti();form();vista()}
-function cfg(c){C=c;CAT=[...C.dentro,...C.fuori].map(x=>x[0]);CHI=C.chi;SUGG=C.sugg;scelte()}
+function cfg(c){C=c;ALTRE=C.altreCat||[];CAT=C.cat?[...C.cat,...ALTRE]:[...C.dentro,...C.fuori].map(x=>x[0]);CHI=C.chi;SUGG=C.sugg;scelte()}
 const fuori=()=>{io=null;msg('');try{localStorage.removeItem('spese-casa:memoria')}catch{}entra()};
 // Se il telefono è già entrato una volta, l'app parte subito con quello che ricorda e verifica l'accesso dopo.
 async function avvia(){const m=codice?null:leggi('memoria',null);if(m)parti(m);

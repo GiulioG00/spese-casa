@@ -33,7 +33,7 @@ header label{margin-top:16px}
 .hint{color:var(--soft);font-size:15px;margin:8px 0 0}
 .go{width:100%;background:var(--acc);border-color:var(--acc);color:#12183f;font-size:20px;font-weight:800;min-height:60px;margin-top:26px}
 .go:disabled{opacity:.55}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:24px;padding-inline:18px}#gest{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:24px;padding-inline:18px}#gest{font-size:15px}#piu{margin-top:4px}
 .link{border:0;background:none;text-decoration:underline;padding-inline:4px}
 .err{color:var(--red);font-weight:600;margin:12px 0 0}
 .chk{display:flex;align-items:center;gap:12px;font-weight:500;margin-top:14px;min-height:44px}.chk input{width:24px;min-height:24px;height:24px;accent-color:var(--blu)}
@@ -65,7 +65,7 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <label for="importo">Quanto</label><div class="eur"><input id="importo" inputmode="decimal" placeholder="0,00" aria-describedby="err"></div></div></header>
 <div class="w">
 <fieldset id="freqB"><legend>Frequenti</legend><div class="chips" id="freq"></div><button type="button" class="link" id="gest">Gestisci frequenti e fisse</button></fieldset>
-<fieldset><legend>Che cosa</legend><div class="g" id="cat"></div></fieldset>
+<fieldset><legend>Che cosa</legend><div class="g" id="cat"></div><button type="button" class="link" id="piu">Altre categorie</button></fieldset>
 <fieldset><legend>Per chi</legend><div class="g" id="chi"></div><p class="hint" id="chiH"></p></fieldset>
 <fieldset><legend>Come è stata pagata</legend><div class="g" id="modo"></div></fieldset>
 <fieldset><label for="data">Quando</label><input type="date" id="data"><p class="hint" id="dataH">Se non la cambi, vale oggi.</p></fieldset>
@@ -119,4 +119,4 @@ details{margin-top:26px;background:var(--pan);border-radius:12px;padding:4px 16p
 <div id="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Annulla</button></div>
 <nav aria-label="Schede" hidden><div id="nav"></div></nav>
 
-<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=3"></script></body></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=4"></script></body></html>

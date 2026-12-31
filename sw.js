@@ -1,5 +1,5 @@
 // Tiene sul telefono una copia della pagina, così l'app si apre anche senza rete.
-const N='spese-casa-3',F=['./','app.js?v=3','config.js','supabase.js','figtree.woff2','manifest.webmanifest','icona-180.png','icona-192.png'];
+const N='spese-casa-4',F=['./','app.js?v=4','config.js','supabase.js','figtree.woff2','manifest.webmanifest','icona-180.png','icona-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('spese-casa-')&&x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||!u.href.startsWith(self.registration.scope))return;
